@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paletto — Extract Colors from Any Image</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="app">
+        <header>
+            <h1 id="logo" class="logo-link">🎨 Paletto</h1>
+            <p class="tagline">Your color palette companion for art and design.</p>
+        </header>
+
+        <main>
+            <!-- Landing: two big cards -->
+            <div id="landing" class="landing">
+                <button class="landing-card" id="go-upload">
+                    <span class="landing-icon">📷</span>
+                    <span class="landing-title">Upload Image</span>
+                    <span class="landing-desc">Extract a color palette from any photo</span>
+                </button>
+                <button class="landing-card" id="go-explore">
+                    <span class="landing-icon">🎨</span>
+                    <span class="landing-title">Explore Palettes</span>
+                    <span class="landing-desc">Browse curated palettes from famous art movements</span>
+                </button>
+            </div>
+
+            <!-- PAGE: Upload -->
+            <div id="page-upload" class="page" hidden>
+                <button class="back-btn" data-back>← Back</button>
+
+                <div id="upload-area" class="upload-area" role="button" tabindex="0"
+                    aria-label="Upload an image by clicking or dragging a file here">
+                    <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                        aria-hidden="true">
+                        <path d="M12 16V4m0 0L8 8m4-4l4 4" stroke-linecap="round" stroke-linejoin="round" />
+                        <path d="M2 17l.621 2.485A2 2 0 004.561 21h14.878a2 2 0 001.94-1.515L22 17"
+                            stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                    <p class="upload-text">Drag & drop an image here</p>
+                    <p class="upload-sub">or click to browse</p>
+                    <p class="upload-formats">JPG, PNG, WEBP, HEIF</p>
+                    <input type="file" id="file-input"
+                        accept="image/jpeg,image/png,image/webp,image/heif,image/heic,.heif,.heic" hidden>
+                </div>
+
+                <div id="result-area" class="result-area" hidden>
+                    <div class="image-preview">
+                        <img id="preview" alt="Uploaded image">
+                    </div>
+                    <div id="palette-section" class="palette-section">
+                        <h2>Your Palette</h2>
+                        <div id="palette-bar" class="palette-bar"></div>
+                        <div id="palette-swatches" class="palette-swatches"></div>
+                        <p class="copy-hint">Click any color to copy its hex code</p>
+                    </div>
+                    <div id="colormap-section" class="colormap-section" hidden>
+                        <h2>Color Map</h2>
+                        <p class="colormap-hint">Hover a color below to see where it appears in the image</p>
+                        <div class="colormap-wrapper"><canvas id="colormap-canvas"></canvas></div>
+                        <div id="colormap-chips" class="colormap-chips"></div>
+                    </div>
+                    <div class="actions">
+                        <button id="count-5" class="pill active" data-count="5">5 colors</button>
+                        <button id="count-8" class="pill" data-count="8">8 colors</button>
+                        <button id="count-12" class="pill" data-count="12">12 colors</button>
+                        <button id="new-btn" class="pill outline">New image</button>
+                    </div>
+                    <div id="export-section" class="export-section" hidden>
+                        <h2>Export Palette</h2>
+                        <div class="export-btns">
+                            <button id="export-png" class="export-btn"><span class="export-icon">🖼</span><span>PNG
+                                    Swatch Card</span></button>
+                            <button id="export-svg" class="export-btn"><span class="export-icon">✏️</span><span>SVG
+                                    File</span></button>
+                        </div>
+                        <canvas id="export-canvas" hidden></canvas>
+                    </div>
+                    <div id="artworks-section" class="artworks-section" hidden>
+                        <h2>Famous Artworks with Similar Colors</h2>
+                        <p class="artworks-hint">Paintings that share a similar color palette to yours</p>
+                        <div id="artworks-grid" class="artworks-grid"></div>
+                    </div>
+
+                    <!-- Artistic Distortions -->
+                    <div id="distortion-section" class="distortion-section" hidden>
+                        <h2>🎨 Artistic Distortions</h2>
+                        <p class="distortion-hint">Transform your image with artistic effects</p>
+                        <div id="distortion-buttons" class="distortion-buttons">
+                            <button class="distortion-btn" data-effect="impressionist">
+                                <span class="distortion-icon">🖌️</span>
+                                <span>Impressionist Brush Strokes</span>
+                            </button>
+                            <button class="distortion-btn" data-effect="ink">
+                                <span class="distortion-icon">💧</span>
+                                <span>Ink Diffusion</span>
+                            </button>
+                            <button class="distortion-btn" data-effect="geometric">
+                                <span class="distortion-icon">◆</span>
+                                <span>Geometric Abstraction</span>
+                            </button>
+                            <button class="distortion-btn" data-effect="textile">
+                                <span class="distortion-icon">🧵</span>
+                                <span>Textile & Craft</span>
+                            </button>
+                            <button class="distortion-btn" data-effect="vangogh">
+                                <span class="distortion-icon">🌀</span>
+                                <span>Van Gogh Swirls</span>
+                            </button>
+                            <button class="distortion-btn" data-effect="pointillism">
+                                <span class="distortion-icon">⚫</span>
+                                <span>Pointillism Dots</span>
+                            </button>
+                            <button class="distortion-btn" data-effect="cubist">
+                                <span class="distortion-icon">▦</span>
+                                <span>Cubist Fragmentation</span>
+                            </button>
+                            <button class="distortion-btn" data-effect="watercolor">
+                                <span class="distortion-icon">🎨</span>
+                                <span>Watercolor Wash</span>
+                            </button>
+                            <button class="distortion-btn" data-effect="pollock">
+                                <span class="distortion-icon">💥</span>
+                                <span>Pollock Drip Painting</span>
+                            </button>
+                            <button class="distortion-btn" data-effect="rothko">
+                                <span class="distortion-icon">🟥</span>
+                                <span>Rothko Color Fields</span>
+                            </button>
+                            <button class="distortion-btn" data-effect="dali">
+                                <span class="distortion-icon">⏰</span>
+                                <span>Dalí Melting</span>
+                            </button>
+                            <button class="distortion-btn" data-effect="basquiat">
+                                <span class="distortion-icon">👑</span>
+                                <span>Basquiat Graffiti</span>
+                            </button>
+                            <button class="distortion-btn" data-effect="miro">
+                                <span class="distortion-icon">⭐</span>
+                                <span>Miró Abstract</span>
+                            </button>
+                            <button class="distortion-btn" data-effect="glitch">
+                                <span class="distortion-icon">📺</span>
+                                <span>Digital Glitch</span>
+                            </button>
+                            <button class="distortion-btn" data-effect="mosaic">
+                                <span class="distortion-icon">🔲</span>
+                                <span>Mosaic Tiles</span>
+                            </button>
+                            <button class="distortion-btn" data-effect="sketch">
+                                <span class="distortion-icon">✏️</span>
+                                <span>Pencil Sketch</span>
+                            </button>
+                            <button class="distortion-btn" data-effect="pixel-sort">
+                                <span class="distortion-icon">📊</span>
+                                <span>Pixel Sorting</span>
+                            </button>
+                        </div>
+                        <div id="distortion-result" class="distortion-result" hidden>
+                            <div class="distortion-compare">
+                                <div class="distortion-compare-wrap" id="distortion-compare-wrap">
+                                    <canvas id="distortion-original" class="distortion-canvas"></canvas>
+                                    <canvas id="distortion-filtered" class="distortion-canvas distortion-canvas-top"></canvas>
+                                    <div class="distortion-slider" id="distortion-slider">
+                                        <div class="distortion-slider-line"></div>
+                                        <div class="distortion-slider-handle">⟷</div>
+                                    </div>
+                                </div>
+                                <div class="distortion-labels">
+                                    <span>Original</span>
+                                    <span id="distortion-label">Distorted</span>
+                                </div>
+                            </div>
+                            <div class="distortion-controls">
+                                <label class="distortion-control">
+                                    <span>Intensity</span>
+                                    <input type="range" id="distortion-intensity" min="1" max="10" value="5">
+                                </label>
+                                <div id="pixel-sort-controls" class="pixel-sort-controls" hidden>
+                                    <label class="distortion-control">
+                                        <span>Sort By</span>
+                                        <select id="sort-by" class="distortion-select">
+                                            <option value="brightness">Brightness</option>
+                                            <option value="hue">Hue</option>
+                                            <option value="saturation">Saturation</option>
+                                        </select>
+                                    </label>
+                                    <label class="distortion-control">
+                                        <span>Direction</span>
+                                        <select id="sort-direction" class="distortion-select">
+                                            <option value="horizontal">Horizontal</option>
+                                            <option value="vertical">Vertical</option>
+                                            <option value="diagonal">Diagonal</option>
+                                        </select>
+                                    </label>
+                                    <label class="distortion-control">
+                                        <span>Threshold</span>
+                                        <input type="range" id="sort-threshold" min="0" max="255" value="128">
+                                    </label>
+                                </div>
+                            </div>
+                            <button id="distortion-download" class="export-btn" style="margin:16px auto;display:flex">
+                                <span class="export-icon">💾</span><span>Download Distorted Image</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Recolor with Art Movements -->
+                    <div id="recolor-section" class="recolor-section" hidden>
+                        <h2>🖌 Recolor with Art Movements</h2>
+                        <p class="recolor-hint">Apply a movement's palette to your image</p>
+                        <div id="recolor-movements" class="recolor-movements"></div>
+                        <div id="recolor-result" class="recolor-result" hidden>
+                            <div class="recolor-compare">
+                                <div class="recolor-compare-wrap" id="recolor-compare-wrap">
+                                    <canvas id="recolor-original" class="recolor-canvas"></canvas>
+                                    <canvas id="recolor-filtered" class="recolor-canvas recolor-canvas-top"></canvas>
+                                    <div class="recolor-slider" id="recolor-slider">
+                                        <div class="recolor-slider-line"></div>
+                                        <div class="recolor-slider-handle">⟷</div>
+                                    </div>
+                                </div>
+                                <div class="recolor-labels">
+                                    <span>Original</span>
+                                    <span id="recolor-label">Recolored</span>
+                                </div>
+                            </div>
+                            <button id="recolor-download" class="export-btn" style="margin:16px auto;display:flex">
+                                <span class="export-icon">💾</span><span>Download Recolored Image</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <canvas id="hidden-canvas" hidden></canvas>
+            </div>
+
+            <!-- PAGE: Explore -->
+            <div id="page-explore" class="page" hidden>
+                <button class="back-btn" data-back>← Back</button>
+                <section class="explore-section">
+                    <h2>🎨 Explore Art Movement Palettes</h2>
+                    <p class="explore-hint">Curated color palettes from iconic art movements — click any to load it</p>
+                    <div class="explore-tabs" id="explore-tabs"></div>
+                    <div id="explore-grid" class="explore-grid"></div>
+                </section>
+            </div>
+            <!-- PAGE: Palette Detail (from Explore) -->
+            <div id="page-palette-detail" class="page" hidden>
+                <button class="back-btn" id="detail-back">← Back to Explore</button>
+                <div id="detail-content" class="detail-content"></div>
+            </div>
+        </main>
+
+        <div id="toast" class="toast" hidden>Copied!</div>
+        <footer>
+            <p>Paletto — Color extraction tool for artists</p>
+        </footer>
+    </div>
+
+    <!-- Floating side buttons -->
+    <div class="floating-buttons">
+        <!-- CVD Panel -->
+        <div id="cvd-panel" class="cvd-panel">
+            <button id="cvd-toggle" class="cvd-toggle" title="Color blindness simulator"
+                aria-label="Toggle color blindness simulator">👁</button>
+            <div id="cvd-drawer" class="cvd-drawer" hidden>
+                <div class="cvd-drawer-title">Vision Simulator</div>
+                <div class="cvd-drawer-buttons">
+                    <button class="cvd-btn active" data-cvd="normal">Normal</button>
+                    <button class="cvd-btn" data-cvd="protanopia">Protanopia<span>no red</span></button>
+                    <button class="cvd-btn" data-cvd="deuteranopia">Deuteranopia<span>no green</span></button>
+                    <button class="cvd-btn" data-cvd="tritanopia">Tritanopia<span>no blue</span></button>
+                    <button class="cvd-btn" data-cvd="achromatopsia">Achromatopsia<span>grayscale</span></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- History Panel -->
+        <div id="history-panel" class="history-panel">
+            <button id="history-toggle" class="history-toggle" title="Palette history"
+                aria-label="Toggle palette history">🕘</button>
+            <div id="history-drawer" class="history-drawer" hidden>
+                <div class="history-drawer-header">
+                    <span class="history-drawer-title">Palette History</span>
+                    <button id="clear-history-btn" class="pill outline small">Clear</button>
+                </div>
+                <div id="history-list" class="history-list"></div>
+                <div id="history-empty" class="history-empty">No palettes saved yet</div>
+            </div>
+        </div>
+    </div>
+
+    <svg id="cvd-filters" style="position:absolute;width:0;height:0">
+        <defs>
+            <filter id="cvd-protanopia">
+                <feColorMatrix type="matrix" values="0.152286 1.052583 -0.204868 0 0 0.114503 0.786281 0.099216 0 0 -0.003882 -0.048116 1.051998 0 0 0 0 0 1 0"/>
+            </filter>
+            <filter id="cvd-deuteranopia">
+                <feColorMatrix type="matrix" values="0.367322 0.860646 -0.227968 0 0 0.280085 0.672501 0.047413 0 0 -0.011820 0.042940 0.968881 0 0 0 0 0 1 0"/>
+            </filter>
+            <filter id="cvd-tritanopia">
+                <feColorMatrix type="matrix" values="1.255528 -0.076749 -0.178779 0 0 -0.078411 0.930809 0.147602 0 0 0.004733 0.691367 0.303900 0 0 0 0 0 1 0"/>
+            </filter>
+            <filter id="cvd-achromatopsia">
+                <feColorMatrix type="matrix" values="0.299 0.587 0.114 0 0 0.299 0.587 0.114 0 0 0.299 0.587 0.114 0 0 0 0 0 1 0"/>
+            </filter>
+        </defs>
+    </svg>
+
+    <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
+    <script src="artworks.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>
